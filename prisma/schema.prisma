@@ -1,0 +1,98 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+// Get a free hosted Postgres database in seconds: `npx create-db`
+
+generator client {
+  provider = "prisma-client"
+  output   = "../lib/generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+model User {
+  id       String @id @default(cuid())
+  email    String @unique
+  name     String
+  password String
+
+  builds Build[]
+  likes  Like[]
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+model Component {
+  id    String        @id @default(cuid())
+  type  ComponentType
+  name  String
+  price Int
+
+  socket          String
+  buildComponents BuildComponent[]
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+model Build {
+  id         String @id @default(cuid())
+  name       String
+  TotalPrice Int
+
+  userId String
+  user   User   @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  components BuildComponent[]
+
+  isPublic Boolean @default(false)
+
+  likes Like[]
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+model BuildComponent {
+  id          String @id @default(cuid())
+  buildId     String
+  componentId String
+
+  build Build @relation(fields: [buildId], references: [id], onDelete: Cascade)
+
+  component Component @relation(fields: [componentId], references: [id], onDelete: Cascade)
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@unique([buildId, componentId])
+}
+
+model Like {
+  id      String @id @default(cuid())
+  userId  String
+  buildId String
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  build Build @relation(fields: [buildId], references: [id], onDelete: Cascade)
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@unique([userId, buildId])
+}
+
+enum ComponentType {
+  CPU
+  GPU
+  RAM
+  SSD
+  Motherboard
+  PSU
+  CASE
+  COOLER
+}
